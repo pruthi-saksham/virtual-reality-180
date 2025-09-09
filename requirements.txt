@@ -1,15 +1,20 @@
-# VR180 Video Conversion Platform - Minimal Streamlit Dependencies
-# Ultra-lightweight for Streamlit Cloud compatibility
+# VR180 Video Conversion Platform Dependencies
 
-# Core Streamlit Application
-streamlit
-streamlit-option-menu
-
-# Essential Processing
+# Core Processing
 numpy
 Pillow
-opencv-python-headless
+opencv-python
 
-# Basic Utilities
+# Web Framework
+fastapi
+uvicorn
+python-multipart
+
+# AI/ML Libraries (Optional)
+torch
+torchvision
+transformers
+
+# Utilities
 requests
 python-dotenv

@@ -30,10 +30,12 @@ RUN mkdir -p uploads processed static
 # Set environment variables
 ENV PYTHONPATH=/app
 ENV PYTHONUNBUFFERED=1
+ENV HOST=0.0.0.0
+# Railway will set PORT automatically, but default to 5000 for local development
 ENV PORT=5000
 
-# Expose port
-EXPOSE 5000
+# Expose port (Railway will override this)
+EXPOSE $PORT
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \

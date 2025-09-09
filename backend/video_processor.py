@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from PIL import Image
 
 # Set FFmpeg path
-FFMPEG_PATH = r"d:\task\ffmpeg_bin\bin\ffmpeg.exe"
+FFMPEG_PATH = r"d:\virtual Reality\ffmpeg_bin\bin\ffmpeg.exe"
 
 try:
     import torch
@@ -49,13 +49,20 @@ class VR180Processor:
         self.depth_model = None
         self.device = 'cuda' if TORCH_AVAILABLE and torch.cuda.is_available() else 'cpu'
         
-        if TORCH_AVAILABLE and not fast_mode:
-            # Load AI depth estimation model with GPU acceleration if available
-            print("Loading AI depth estimation model with GPU acceleration...")
-            self._load_depth_model()
-            # Enable memory optimization
-            self.use_gpu = True
-            self.batch_size = 8  # Process frames in batches for efficiency
+        # Initialize depth estimation models if not in fast mode
+        if not self.fast_mode and TORCH_AVAILABLE and TRANSFORMERS_AVAILABLE:
+            try:
+                print("Loading AI depth estimation model with GPU acceleration...")
+                self._load_depth_model()
+                # Enable memory optimization
+                self.use_gpu = True
+                self.batch_size = 8  # Process frames in batches for efficiency
+            except Exception as e:
+                print(f"Failed to load depth models: {e}")
+                print("Falling back to fast mode (simple depth estimation)")
+                self.fast_mode = True
+                self.use_gpu = False
+                self.batch_size = 1
         else:
             print("Fast mode enabled - using simple depth estimation")
             self.use_gpu = False
@@ -112,11 +119,16 @@ class VR180Processor:
                         
             except Exception as e:
                 print(f"Failed to load {model_name} model: {e}")
+                # Handle specific torch.classes error
+                if "torch.classes" in str(e) or "__path__._path" in str(e):
+                    print(f"Torch classes error detected, skipping AI models and using fast mode")
+                    raise Exception("Torch classes error - falling back to fast mode")
                 continue
         
         if not self.current_model:
-            print("No depth models could be loaded. Using basic depth estimation.")
+            print("No depth models could be loaded. Falling back to fast mode.")
             self.depth_models = {}
+            raise Exception("No depth models available - using fast mode")
     
     def estimate_depth(self, frame: np.ndarray) -> np.ndarray:
         """

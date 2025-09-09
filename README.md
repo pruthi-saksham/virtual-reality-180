@@ -289,6 +289,36 @@ export FAST_MODE=true
 
 ## 🚀 Deployment Options
 
+### Railway Deployment (Recommended)
+
+This platform is ready for deployment on Railway with the included configuration files:
+
+1. **Quick Deploy**: 
+   - Connect your GitHub repository to Railway
+   - Railway will automatically detect the `Dockerfile` and `railway.json`
+   - The app will be built and deployed automatically
+
+2. **Environment Variables** (set in Railway dashboard):
+   ```
+   PORT=5000              # Railway sets this automatically
+   HOST=0.0.0.0          # Set automatically in Dockerfile
+   DEBUG=false            # Production mode
+   FAST_MODE=false        # Use AI depth estimation
+   MAX_UPLOAD_SIZE=500MB  # Adjust based on Railway limits
+   LOG_LEVEL=INFO         # Production logging
+   ```
+
+3. **Railway Configuration**:
+   - Build: Uses Dockerfile
+   - Start Command: `python run.py`
+   - Health Check: `/health` endpoint
+   - Auto-restart on failure
+
+4. **Important Notes**:
+   - Railway provides 500MB RAM and 1GB storage on free tier
+   - Large video files may require Railway Pro for more resources
+   - GPU acceleration not available on Railway (uses CPU mode)
+
 ### Cloud Platforms
 
 #### AWS ECS
