@@ -1,25 +1,14 @@
-# VR180 Video Conversion Platform - Streamlit Cloud Dependencies
-# Lightweight dependencies optimized for Streamlit Cloud deployment
+# VR180 Video Conversion Platform - Minimal Streamlit Dependencies
+# Ultra-lightweight for Streamlit Cloud compatibility
 
 # Core Streamlit Application
-streamlit==1.28.1
-streamlit-option-menu==0.3.6
+streamlit
+streamlit-option-menu
 
-# Essential Processing Libraries
-numpy==1.24.4
-Pillow==10.1.0
-opencv-python-headless==4.8.1.78
+# Essential Processing
+numpy
+Pillow
 
-# Video Processing (lightweight)
-ffmpeg-python==0.2.0
-imageio==2.31.6
-
-# Utilities
-requests==2.31.0
-python-dotenv==1.0.0
-loguru==0.7.2
-psutil==5.9.6
-
-# File handling
-aiofiles==23.2.1
-watchdog==3.0.0
+# Basic Utilities
+requests
+python-dotenv
