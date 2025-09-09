@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  vr180-platform:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./processed:/app/processed
+      - ./static:/app/static
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PORT=5000
+      - FAST_MODE=false
+      - MAX_UPLOAD_SIZE=500MB
+      - CUDA_VISIBLE_DEVICES=0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Add nginx reverse proxy for production
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - vr180-platform
+    restart: unless-stopped
+    profiles:
+      - production
+
+volumes:
+  uploads:
+  processed:
+  static:

@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VR 180 Conversion Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .upload-section {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .upload-zone {
+            border: 3px dashed #e0e6ed;
+            border-radius: 15px;
+            padding: 60px 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            background: #f8fafc;
+        }
+
+        .upload-zone:hover {
+            border-color: #667eea;
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        .upload-zone.dragover {
+            border-color: #667eea;
+            background: #e0e7ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #334155;
+        }
+
+        .upload-subtext {
+            color: #64748b;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-section {
+            padding: 40px;
+            display: none;
+        }
+
+        .progress-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .progress-header h3 {
+            font-size: 1.5rem;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-container {
+            background: #e2e8f0;
+            border-radius: 50px;
+            height: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 50px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #64748b;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .progress-percentage {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .status-processing {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .video-preview {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .video-preview video {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .download-section {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            font-size: 1.2rem;
+            padding: 18px 40px;
+            margin: 10px;
+        }
+
+        .download-btn:hover {
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Job List Styles */
+        .job-list-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8fafc;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h3 {
+            color: #374151;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .section-header h3 i {
+            margin-right: 10px;
+            color: #667eea;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .job-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .job-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .job-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .job-info {
+            flex: 1;
+        }
+
+        .job-id {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        .job-status {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .job-status.pending {
+            color: #f59e0b;
+        }
+
+        .job-status.processing {
+            color: #3b82f6;
+        }
+
+        .job-status.completed {
+            color: #10b981;
+        }
+
+        .job-status.failed {
+            color: #ef4444;
+        }
+
+        .job-status i {
+            margin-right: 5px;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .file-info {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .file-info h4 {
+            color: #334155;
+            margin-bottom: 10px;
+        }
+
+        .file-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .file-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .file-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-info-label {
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .file-info-value {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #334155;
+        }
+
+        .feature-description {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .upload-section {
+                padding: 20px;
+            }
+
+            .upload-zone {
+                padding: 40px 15px;
+            }
+
+            .file-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-vr-cardboard"></i> VR 180 Converter</h1>
+            <p>Transform your 2D videos into immersive VR 180 experiences</p>
+        </div>
+
+        <div class="main-card">
+            <!-- Upload Section -->
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">Drop your video here or click to browse</div>
+                    <div class="upload-subtext">Supports MP4, AVI, MOV, MKV, WEBM (Max 500MB)</div>
+                    <input type="file" id="fileInput" class="file-input" accept="video/*">
+                    <button class="btn" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-folder-open"></i> Choose Video File
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="progress-section" id="progressSection">
+                <div class="progress-header">
+                    <h3>Converting to VR 180</h3>
+                    <div class="status-indicator" id="statusIndicator">
+                        <div class="spinner"></div>
+                        <span id="statusText">Initializing...</span>
+                    </div>
+                </div>
+
+                <div class="progress-percentage" id="progressPercentage">0%</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-text" id="progressText">Preparing for conversion...</div>
+
+                <div class="file-info" id="fileInfo" style="display: none;">
+                    <h4><i class="fas fa-info-circle"></i> File Information</h4>
+                    <div class="file-info-grid" id="fileInfoGrid">
+                        <!-- File info will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Download Section -->
+            <div class="download-section" id="downloadSection">
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i> VR 180 conversion completed successfully!
+                </div>
+                <button class="btn download-btn" id="downloadBtn">
+                    <i class="fas fa-download"></i> Download VR 180 Video
+                </button>
+                <button class="btn" onclick="resetUpload()" style="background: #6b7280;">
+                    <i class="fas fa-plus"></i> Convert Another Video
+                </button>
+            </div>
+
+            <!-- Job List Section -->
+            <div class="job-list-section" id="jobListSection" style="display: none;">
+                <div class="section-header">
+                    <h3><i class="fas fa-list"></i> Processing Jobs</h3>
+                    <button class="btn btn-secondary" onclick="refreshJobList()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="job-list" id="jobList">
+                    <!-- Job items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="feature-title">AI-Powered Depth Estimation</div>
+                <div class="feature-description">
+                    Advanced machine learning algorithms analyze your 2D video to create accurate depth maps for realistic 3D conversion.
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <div class="feature-title">Automatic Processing</div>
+                <div class="feature-description">
+                    Simply upload your video and let our platform handle the complex conversion process automatically.
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <div class="feature-title">VR Headset Compatible</div>
+                <div class="feature-description">
+                    Generated VR 180 videos are compatible with all major VR headsets including Oculus, HTC Vive, and more.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let websocket;
+        let currentJobId = null;
+        let uploadInProgress = false;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeWebSocket();
+            setupEventListeners();
+        });
+
+        /**
+         * Initialize WebSocket connection for real-time updates
+         */
+        function initializeWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            websocket = new WebSocket(wsUrl);
+            
+            websocket.onopen = function(event) {
+                console.log('WebSocket connected to server');
+            };
+            
+            websocket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                console.log('Received update:', data);
+                updateProgress(data);
+            };
+            
+            websocket.onclose = function(event) {
+                console.log('WebSocket disconnected from server');
+                // Attempt to reconnect after 3 seconds
+                setTimeout(initializeWebSocket, 3000);
+            };
+            
+            websocket.onerror = function(error) {
+                console.error('WebSocket error:', error);
+            };
+        }
+
+        /**
+         * Set up event listeners for file upload and drag & drop
+         */
+        function setupEventListeners() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadZone = document.getElementById('uploadZone');
+
+            // File input change event
+            fileInput.addEventListener('change', handleFileSelect);
+
+            // Drag and drop events
+            uploadZone.addEventListener('dragover', handleDragOver);
+            uploadZone.addEventListener('dragleave', handleDragLeave);
+            uploadZone.addEventListener('drop', handleDrop);
+
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadZone.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+        }
+
+        /**
+         * Prevent default drag behaviors
+         */
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        /**
+         * Handle drag over event
+         */
+        function handleDragOver(e) {
+            document.getElementById('uploadZone').classList.add('dragover');
+        }
+
+        /**
+         * Handle drag leave event
+         */
+        function handleDragLeave(e) {
+            document.getElementById('uploadZone').classList.remove('dragover');
+        }
+
+        /**
+         * Handle file drop event
+         */
+        function handleDrop(e) {
+            const uploadZone = document.getElementById('uploadZone');
+            uploadZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        /**
+         * Handle file selection from input
+         */
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        /**
+         * Handle file upload and validation
+         */
+        function handleFile(file) {
+            if (uploadInProgress) {
+                showError('Another upload is already in progress. Please wait.');
+                return;
+            }
+
+            // Validate file type
+            const allowedTypes = ['video/mp4', 'video/avi', 'video/mov', 'video/quicktime', 'video/x-msvideo', 'video/webm', 'video/x-matroska'];
+            if (!allowedTypes.includes(file.type)) {
+                showError('Invalid file type. Please upload a video file (MP4, AVI, MOV, MKV, WEBM).');
+                return;
+            }
+
+            // Validate file size (500MB limit)
+            const maxSize = 500 * 1024 * 1024; // 500MB in bytes
+            if (file.size > maxSize) {
+                showError('File size exceeds 500MB limit. Please choose a smaller file.');
+                return;
+            }
+
+            // Show file information
+            displayFileInfo(file);
+
+            // Upload the file
+            uploadFile(file);
+        }
+
+        /**
+         * Display file information
+         */
+        function displayFileInfo(file) {
+            const fileInfoGrid = document.getElementById('fileInfoGrid');
+            const fileSize = formatFileSize(file.size);
+            
+            fileInfoGrid.innerHTML = `
+                <div class="file-info-item">
+                    <span class="file-info-label">Filename:</span>
+                    <span class="file-info-value">${file.name}</span>
+                </div>
+                <div class="file-info-item">
+                    <span class="file-info-label">File Size:</span>
+                    <span class="file-info-value">${fileSize}</span>
+                </div>
+                <div class="file-info-item">
+                    <span class="file-info-label">File Type:</span>
+                    <span class="file-info-value">${file.type}</span>
+                </div>
+                <div class="file-info-item">
+                    <span class="file-info-label">Last Modified:</span>
+                    <span class="file-info-value">${new Date(file.lastModified).toLocaleDateString()}</span>
+                </div>
+            `;
+            
+            document.getElementById('fileInfo').style.display = 'block';
+        }
+
+        /**
+         * Upload file to server
+         */
+        function uploadFile(file) {
+            uploadInProgress = true;
+            
+            // Show progress section
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('progressSection').style.display = 'block';
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            // Upload file
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                currentJobId = data.job_id;
+                updateStatus('processing', 'File uploaded successfully. Starting conversion...');
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+                showError('Upload failed: ' + error.message);
+                resetUpload();
+            });
+        }
+
+        /**
+         * Update progress based on server updates
+         */
+        function updateProgress(data) {
+            if (data.job_id !== currentJobId) return;
+            
+            const progressBar = document.getElementById('progressBar');
+            const progressPercentage = document.getElementById('progressPercentage');
+            const progressText = document.getElementById('progressText');
+            
+            // Update progress bar
+            progressBar.style.width = data.progress + '%';
+            progressPercentage.textContent = data.progress + '%';
+            progressText.textContent = data.message || '';
+            
+            // Update status
+            updateStatus(data.status, data.message);
+            
+            // Handle completion
+            if (data.status === 'completed') {
+                handleConversionComplete(data);
+            } else if (data.status === 'failed') {
+                handleConversionFailed(data);
+            }
+        }
+
+        /**
+         * Update status indicator
+         */
+        function updateStatus(status, message) {
+            const statusIndicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            // Remove existing status classes
+            statusIndicator.className = 'status-indicator';
+            
+            // Update status
+            statusText.textContent = message || '';
+            
+            switch (status) {
+                case 'processing':
+                    statusIndicator.classList.add('status-processing');
+                    statusIndicator.innerHTML = '<div class="spinner"></div><span>' + message + '</span>';
+                    break;
+                case 'completed':
+                    statusIndicator.classList.add('status-completed');
+                    statusIndicator.innerHTML = '<i class="fas fa-check-circle"></i><span>' + message + '</span>';
+                    break;
+                case 'failed':
+                    statusIndicator.classList.add('status-failed');
+                    statusIndicator.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>' + message + '</span>';
+                    break;
+            }
+        }
+
+        /**
+         * Handle successful conversion completion
+         */
+        function handleConversionComplete(data) {
+            uploadInProgress = false;
+            
+            // Hide progress section and show download section
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('downloadSection').style.display = 'block';
+            
+            // Set up download button with FastAPI endpoint
+            const downloadBtn = document.getElementById('downloadBtn');
+            downloadBtn.onclick = function() {
+                const downloadUrl = `/api/download/${currentJobId}`;
+                window.location.href = downloadUrl;
+            };
+        }
+
+        /**
+         * Handle conversion failure
+         */
+        function handleConversionFailed(data) {
+            uploadInProgress = false;
+            showError('Conversion failed: ' + (data.message || 'Unknown error'));
+            
+            // Show reset button
+            setTimeout(() => {
+                resetUpload();
+            }, 3000);
+        }
+
+        /**
+         * Reset upload interface
+         */
+        function resetUpload() {
+            uploadInProgress = false;
+            currentJobId = null;
+            
+            // Reset file input
+            document.getElementById('fileInput').value = '';
+            
+            // Show upload section, hide others
+            document.getElementById('uploadSection').style.display = 'block';
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('downloadSection').style.display = 'none';
+            
+            // Reset progress
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressPercentage').textContent = '0%';
+            document.getElementById('progressText').textContent = 'Preparing for conversion...';
+            document.getElementById('fileInfo').style.display = 'none';
+            
+            // Clear any error messages
+            const errorMessages = document.querySelectorAll('.error-message');
+            errorMessages.forEach(msg => msg.remove());
+        }
+
+        /**
+         * Show error message
+         */
+        function showError(message) {
+            // Remove existing error messages
+            const existingErrors = document.querySelectorAll('.error-message');
+            existingErrors.forEach(error => error.remove());
+            
+            // Create new error message
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + message;
+            
+            // Insert error message
+            const mainCard = document.querySelector('.main-card');
+            mainCard.appendChild(errorDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+
+        /**
+         * Format file size in human-readable format
+         */
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        /**
+         * Show job list section
+         */
+        function showJobList() {
+            document.getElementById('jobListSection').style.display = 'block';
+            refreshJobList();
+        }
+
+        /**
+         * Hide job list section
+         */
+        function hideJobList() {
+            document.getElementById('jobListSection').style.display = 'none';
+        }
+
+        /**
+         * Refresh job list from server
+         */
+        function refreshJobList() {
+            fetch('/api/jobs')
+                .then(response => response.json())
+                .then(data => {
+                    displayJobList(data.jobs || []);
+                })
+                .catch(error => {
+                    console.error('Error fetching jobs:', error);
+                    showError('Failed to fetch job list');
+                });
+        }
+
+        /**
+         * Display job list in the UI
+         */
+        function displayJobList(jobs) {
+            const jobList = document.getElementById('jobList');
+            
+            if (jobs.length === 0) {
+                jobList.innerHTML = '<div style="text-align: center; color: #6b7280; padding: 20px;">No processing jobs found</div>';
+                return;
+            }
+
+            jobList.innerHTML = jobs.map(job => {
+                const statusIcon = getStatusIcon(job.status);
+                const statusClass = job.status.toLowerCase();
+                
+                return `
+                    <div class="job-item">
+                        <div class="job-info">
+                            <div class="job-id">Job ID: ${job.job_id}</div>
+                            <div class="job-status ${statusClass}">
+                                <i class="${statusIcon}"></i>
+                                ${job.status.charAt(0).toUpperCase() + job.status.slice(1)}
+                                ${job.progress ? ` (${job.progress}%)` : ''}
+                            </div>
+                        </div>
+                        <div class="job-actions">
+                            ${job.status === 'completed' ? 
+                                `<button class="btn btn-small" onclick="downloadJob('${job.job_id}')">
+                                    <i class="fas fa-download"></i> Download
+                                </button>` : ''}
+                            <button class="btn btn-small btn-secondary" onclick="checkJobStatus('${job.job_id}')">
+                                <i class="fas fa-info-circle"></i> Details
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Get status icon for job status
+         */
+        function getStatusIcon(status) {
+            switch (status.toLowerCase()) {
+                case 'pending': return 'fas fa-clock';
+                case 'processing': return 'fas fa-spinner fa-spin';
+                case 'completed': return 'fas fa-check-circle';
+                case 'failed': return 'fas fa-exclamation-circle';
+                default: return 'fas fa-question-circle';
+            }
+        }
+
+        /**
+         * Download job result
+         */
+        function downloadJob(jobId) {
+            window.location.href = `/api/download/${jobId}`;
+        }
+
+        /**
+         * Check individual job status
+         */
+        function checkJobStatus(jobId) {
+            fetch(`/api/status/${jobId}`)
+                .then(response => response.json())
+                .then(data => {
+                    alert(`Job ${jobId}:\nStatus: ${data.status}\nProgress: ${data.progress || 0}%\nMessage: ${data.message || 'No message'}`);
+                })
+                .catch(error => {
+                    console.error('Error checking job status:', error);
+                    showError('Failed to check job status');
+                });
+        }
+
+        /**
+         * Add navigation button to show job list
+         */
+        function addJobListButton() {
+            const header = document.querySelector('.header');
+            const jobListBtn = document.createElement('button');
+            jobListBtn.className = 'btn btn-secondary';
+            jobListBtn.style.cssText = 'position: absolute; top: 20px; right: 20px; z-index: 1000;';
+            jobListBtn.innerHTML = '<i class="fas fa-list"></i> View Jobs';
+            jobListBtn.onclick = function() {
+                const jobSection = document.getElementById('jobListSection');
+                if (jobSection.style.display === 'none' || !jobSection.style.display) {
+                    showJobList();
+                    jobListBtn.innerHTML = '<i class="fas fa-times"></i> Hide Jobs';
+                } else {
+                    hideJobList();
+                    jobListBtn.innerHTML = '<i class="fas fa-list"></i> View Jobs';
+                }
+            };
+            
+            document.body.appendChild(jobListBtn);
+        }
+
+        // Add job list button when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(addJobListButton, 100);
+        });
+    </script>
+</body>
+</html>
