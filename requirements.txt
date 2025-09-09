@@ -8,6 +8,7 @@ streamlit-option-menu
 # Essential Processing
 numpy
 Pillow
+opencv-python-headless
 
 # Basic Utilities
 requests
