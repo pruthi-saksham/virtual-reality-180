@@ -11,7 +11,10 @@ import subprocess
 from pathlib import Path
 import tempfile
 import shutil
-from typing import Callable, Optional, Tuple
+from typing import Callable, Optional, Tuple, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 # Set FFmpeg path
 FFMPEG_PATH = r"d:\task\ffmpeg_bin\bin\ffmpeg.exe"
@@ -184,7 +187,7 @@ class VR180Processor:
             print("Falling back to simple depth estimation")
             return self._simple_depth_estimation(frame)
     
-    def _estimate_depth_dpt(self, pil_image: Image.Image, original_shape: tuple) -> np.ndarray:
+    def _estimate_depth_dpt(self, pil_image: "Image.Image", original_shape: tuple) -> np.ndarray:
         """
         Estimate depth using DPT (Dense Prediction Transformer) model
         """
@@ -215,7 +218,7 @@ class VR180Processor:
         
         return depth_map
     
-    def _estimate_depth_glpn(self, pil_image: Image.Image, original_shape: tuple) -> np.ndarray:
+    def _estimate_depth_glpn(self, pil_image: "Image.Image", original_shape: tuple) -> np.ndarray:
         """
         Estimate depth using GLPN (Global-Local Path Networks) model
         """
