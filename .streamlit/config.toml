@@ -1,0 +1,53 @@
+[global]
+
+# Streamlit configuration for VR180 Video Conversion Platform
+
+# Development settings
+developmentMode = false
+
+# Server settings
+[server]
+port = 8501
+headless = true
+enableCORS = false
+enableXsrfProtection = true
+maxUploadSize = 500
+
+# Browser settings
+[browser]
+gatherUsageStats = false
+serverAddress = "0.0.0.0"
+serverPort = 8501
+
+# Theme settings
+[theme]
+primaryColor = "#667eea"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f2f6"
+textColor = "#262730"
+font = "sans serif"
+
+# Client settings
+[client]
+caching = true
+displayEnabled = true
+showErrorDetails = true
+
+# Logger settings
+[logger]
+level = "info"
+messageFormat = "%(asctime)s %(message)s"
+
+# Runner settings
+[runner]
+magicEnabled = true
+installTracer = false
+fixMatplotlib = true
+postScriptGC = true
+fastReruns = true
+enforceSerializableSessionState = false
+
+# UI settings
+[ui]
+hideTopBar = false
+hideSidebarNav = false
